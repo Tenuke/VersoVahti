@@ -1,5 +1,10 @@
 {
-  "status": "prerelease-no-esp32-hardware-tests",
+  "version": "2026.12.03-preview.1",
   "sourceCommit": "51a4222e1de395ed936fe234d309a7d4db5156e3",
-  "version": "2026.12.03-preview.1"
+  "createdUtc": "2026-12-02T23:23:20.0394344Z",
+  "target": "ESP32-S3 N16R8",
+  "fqbn": "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi",
+  "status": "prerelease-no-esp32-hardware-tests",
+  "firmwareSha256": "abcbbec77881b0982d019ad146f3a38920b1b25e71d567b818137c76a529b3f4",
+  "apkSha256": "a7e2a370f7af982420a593f15a0bc77d1e1ca30cb44a26218ea53f029a6f574d"
 }
