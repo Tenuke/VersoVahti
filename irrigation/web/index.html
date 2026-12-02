@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Versovahti · Tila</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/zones.js" defer></script><script src="/history.js" defer></script></head>
+<body data-page="state">
+<header><a class="brand" href="/">Versovahti</a><span id="connection" role="status">Yhdistetään…</span><button class="stop" id="stop-all" type="button">■ Pysäytä kaikki</button></header>
+<nav aria-label="Päänavigaatio"><a href="/" aria-current="page">Tila</a><a href="/pumps.html">Pumput</a><a href="/sensors.html">Anturit</a><a href="/settings.html">Asetukset</a><a href="/system.html">Järjestelmä</a><a href="/history.html">Historia</a><a href="/help.html">Käyttöohjeet</a></nav>
+<main><h1>Järjestelmän tila</h1><p id="notice" role="status" hidden></p>
+<p><a href="/setup.html">Avaa vapaaehtoinen ohjattu käyttöönotto</a></p>
+<p id="tank-status" role="status" hidden></p>
+<section aria-labelledby="irrigation-title"><h2 id="irrigation-title">Miksi laite toimii näin?</h2><p id="irrigation-reason" role="status">Odotetaan laitteen tilatietoa.</p><p id="irrigation-detail"></p><p id="irrigation-stop">Ei pysäytystietoa tältä käynnistyskerralta.</p><small id="irrigation-freshness">Selitys päivittyy laitteen tilatiedon mukana.</small></section>
+<section class="summary" aria-label="Yhteenveto"><div><span>Tila</span><strong id="state">—</strong></div><div><span>Mullan kosteus</span><strong id="moisture">—</strong><small id="mode">—</small></div><div><span>Pumput päällä</span><strong id="running">—</strong><small id="remaining">—</small></div></section>
+<section aria-labelledby="room-title"><h2 id="room-title">Asunnon olosuhteet</h2><div class="summary"><div><span>Lämpötila</span><strong id="room-temperature">—</strong></div><div><span>Ilmankosteus</span><strong id="room-humidity">—</strong></div></div><p id="room-status" role="status">Odotetaan SHT41-mittausta</p><small>Huoneilman mittaus ei vaikuta kasteluun.</small></section>
+<section id="zone-cards" class="zone-grid" aria-label="Laatikoiden tilat" hidden></section><section><h2>Anturit</h2><div class="table-scroll"><table><thead><tr><th>Anturi</th><th>Kosteus</th><th>RAW</th><th>Mittauksen ikä</th><th>Tila</th></tr></thead><tbody id="sensors"></tbody></table></div></section>
+<section><h2>Yhteydet</h2><dl class="details"><dt>Kotiverkko</dt><dd id="wifi">—</dd><dt>Tukiasema</dt><dd id="ap">—</dd><dt>Käyntiaika</dt><dd id="uptime">—</dd><dt>Tilapäivitys</dt><dd id="updated">—</dd></dl></section>
+<section><h2>Viimeiset 24 tuntia</h2><p><a href="/history.html">Avaa historia, asetukset ja CSV-vienti</a></p><h3>Mullan kosteus</h3><div id="soil-chart"></div><h3>Lämpötila °C</h3><div id="temperature-chart"></div><h3>Ilmankosteus % RH</h3><div id="humidity-chart"></div><p id="history-message" role="status"></p></section></main></body></html>

@@ -1,0 +1,20 @@
+# Generated Arduino build directories, not project source.
+/.build*/
+
+# Local credentials for future Wi-Fi/API features.
+.env
+.env.*
+!.env.example
+secrets.h
+secrets.local.h
+versovahti-asetukset.json
+versovahti-asetukset (*).json
+
+# Windows metadata.
+Thumbs.db
+Desktop.ini
+
+# Office editor lock files, not document content.
+.~lock.*#
+~$*
+/.tools/

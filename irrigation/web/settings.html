@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Versovahti · Asetukset</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/zones.js" defer></script></head>
+<body data-page="settings">
+<header><a class="brand" href="/">Versovahti</a><span id="connection" role="status">Yhdistetään…</span><button class="stop" id="stop-all" type="button">■ Pysäytä kaikki</button></header>
+<nav aria-label="Päänavigaatio"><a href="/">Tila</a><a href="/pumps.html">Pumput</a><a href="/sensors.html">Anturit</a><a href="/settings.html">Asetukset</a><a href="/system.html">Järjestelmä</a><a href="/history.html">Historia</a><a href="/help.html">Käyttöohjeet</a></nav>
+<main><h1>Asetukset</h1><p id="notice" role="status" hidden></p><div class="live-strip"><span id="state">—</span><span id="remaining">—</span></div>
+<section id="zone-editor"></section><p id="zone-shared-note" hidden>Laatikoiden omat rajat, laskentatavat ja tauot ovat käytössä. Yhteistilan asetukset säilyvät tallessa.</p><section data-shared-settings><h2>Kastelurajat</h2><div id="moisture-settings" class="setting-list"></div></section>
+<section><h2>Ajat</h2><div id="time-settings" class="setting-list"></div></section>
+<section data-shared-settings><h2>Kosteuden laskenta</h2><div id="mode-settings" class="setting-list"></div></section>
+<section><h2>Anturivaroitukset</h2><div id="warning-settings" class="setting-list"></div></section>
+<section><h2>Hälytyslähtö</h2><div id="alarm-settings" class="setting-list"></div></section>
+<section><h2>Yömykistys</h2><p id="quiet-status" role="status"></p><p>Ajat ovat Suomen paikallisaikaa.</p><div id="quiet-settings" class="setting-list"></div></section>
+<section><h2>Kasteluvesisäiliö</h2><div id="tank-settings" class="setting-list"></div><p id="tank-status" role="status" hidden></p></section>
+<section><h2>Pumppujen käyttöluvat</h2><div id="pump-settings" class="setting-list"></div></section>
+<section id="varmuuskopio"><h2>Varmuuskopio</h2>
+<p id="config-restore-error" class="warning-note" role="status" hidden>Palautus jäi kesken ja kastelu on estetty. Käynnistä laite uudelleen tai valitse kelvollinen varmuuskopio.</p>
+<h3>Palautuspiste laitteella</h3>
+<p>Tallenna nykyiset asetukset ennen kokeilua. Uusi piste korvaa edellisen.</p>
+<button id="checkpoint-save" type="button">Tallenna palautuspiste</button>
+<button id="checkpoint-restore" type="button">Palauta tallennettu piste</button>
+<h3>Varmuuskopiotiedosto</h3>
+<button id="config-backup" type="button">Lataa varmuuskopio</button>
+<p><label for="config-restore-file">Valitse palautettava varmuuskopio</label></p>
+<input id="config-restore-file" type="file" accept=".json,application/json">
+<dialog id="config-restore-dialog" aria-labelledby="config-restore-title">
+<h2 id="config-restore-title">Palautuksen esikatselu</h2>
+<p id="config-restore-summary"></p>
+<pre id="config-restore-preview" tabindex="0"></pre>
+<form method="dialog"><button value="cancel">Peruuta</button> <button value="restore">Palauta ja käynnistä uudelleen</button></form>
+</dialog></section>
+<p class="timestamp">Tilapäivitys: <span id="updated">—</span></p>
+</main></body></html>

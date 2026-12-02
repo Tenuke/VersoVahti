@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Versovahti · Vapaaehtoinen käyttöönotto</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/zones.js" defer></script><script src="/setup.js" defer></script></head>
+<body data-page="setup">
+<header><a class="brand" href="/">Versovahti</a><span id="connection" role="status">Yhdistetään…</span><button class="stop" id="stop-all" type="button">■ Pysäytä kaikki</button></header>
+<nav aria-label="Päänavigaatio"><a href="/">Tila</a><a href="/pumps.html">Pumput</a><a href="/sensors.html">Anturit</a><a href="/settings.html">Asetukset</a><a href="/system.html">Järjestelmä</a><a href="/history.html">Historia</a><a href="/help.html">Käyttöohjeet</a></nav>
+<main><h1>Ohjattu käyttöönotto</h1><p>Vapaaehtoinen opas. Voit ohittaa vaiheita, keskeyttää tai palata tänne myöhemmin. Tavalliset asetussivut ja sarjakomennot toimivat myös ilman opasta.</p>
+<p><a href="/" id="setup-exit">Ohita opas ja siirry etusivulle</a></p><p id="notice" role="status" hidden></p>
+<p><a href="/settings.html#varmuuskopio">Palauta asetukset varmuuskopiosta</a></p>
+<p class="warning-note">Oppaan avaaminen ei pysäytä tai keskeytä nykyistä automatiikkaa. Muutokset tallennetaan jokaisen lomakkeen omalla painikkeella ja tulevat voimaan heti. Oppaassa ei ole pumppujen käynnistyskomentoa.</p>
+<div class="live-strip"><span id="state">—</span><span id="remaining">—</span><span id="setup-live" role="status">Odotetaan laitteen tilatietoa.</span></div>
+<ol class="setup-steps" aria-label="Käyttöönoton vaiheet">
+<li><button type="button" data-setup-step="1" aria-current="step">1 · Valmistelu</button></li>
+<li><button type="button" data-setup-step="2">2 · Anturit</button></li>
+<li><button type="button" data-setup-step="3">3 · Kasteluasetukset</button></li>
+<li><button type="button" data-setup-step="4">4 · Salasanat</button></li>
+<li><button type="button" data-setup-step="5">5 · Pumput ja yhteenveto</button></li>
+</ol>
+<section class="setup-step" data-step="1" aria-labelledby="setup-title-1"><h2 id="setup-title-1" tabindex="-1">1. Valmistele laite</h2>
+<p>Tee fyysiset kytkentä- ja relekokeet erillisen käyttöönotto-ohjeen mukaan. Ohjelma ei tunnista väärää kytkentää tai varmista veden virtausta.</p>
+<p>Pidä pumppujen käyttöluvat pois päältä anturien ja kasteluasetusten valmistelun ajan. Jo käytössä olevassa laitteessa tarkista ne <a href="/settings.html" target="_blank" rel="noopener">Asetukset-sivulta uudessa välilehdessä</a>. Pelkkä Pysäytä kaikki ei poista automaattikäynnistyksen käyttölupia.</p>
+<label class="check-label"><input id="setup-wiring" type="checkbox"> Olen itse tarkistanut kytkennät ja pumppujen fyysisen pysäytyksen.</label>
+<p class="setup-note">Tämä on oma muistiinpanosi tässä näkymässä. Laite ei varmista tarkistusta, eikä merkintää tallenneta laitteeseen tai selaimen pysyvään muistiin.</p>
+<p><a href="/help.html#start" target="_blank" rel="noopener">Avaa tarkemmat käyttöönotto-ohjeet uuteen välilehteen</a></p></section>
+<section class="setup-step" data-step="2" aria-labelledby="setup-title-2" hidden><h2 id="setup-title-2" tabindex="-1">2. Valitse anturit ja tarkista mittaukset</h2>
+<p>Salli vain kytketyt anturit niiden omilla Tallenna-painikkeilla. Mittaa nyt pyytää uuden mittauksen. Tarkista lukeman lisäksi mittauksen ikä ja virheilmoitukset.</p>
+<p>Kalibroi anturit kuivan ja märän kasvualustan RAW-arvoilla. Oletuskalibrointia saa käyttää, mutta se ei ole oman anturisi mittaustulos. <a href="/help.html#calibration" target="_blank" rel="noopener">Avaa kalibrointiohje uuteen välilehteen</a>.</p>
+<p class="warning-note">Anturien salliminen ja kalibrointi vaikuttavat automatiikkaan heti, jos pumppujen käyttöluvat ovat jo päällä.</p>
+<div class="sensor-toolbar"><div><strong id="sensor-global">—</strong><span id="sensor-mode">—</span></div><button id="refresh-sensors" type="button" disabled>↻ Mittaa nyt</button></div>
+<p id="calibration-status" role="status"></p><div id="sensor-list" class="sensor-list" aria-label="Anturit ja kalibrointi"></div></section>
+<section class="setup-step" data-step="3" aria-labelledby="setup-title-3" hidden><h2 id="setup-title-3" tabindex="-1">3. Tarkista kasteluasetukset</h2>
+<p>Tavoitekosteuden pitää olla käynnistysrajaa suurempi. Pumppujen enimmäiskäyntiaika koskee sekä automaatti- että käsikastelua. Aloita valvotusti omaan laitteistoon sopivilla asetuksilla.</p>
+<section id="zone-editor"></section><h3>Kastelurajat yhteiskastelussa</h3><div id="moisture-settings" class="setting-list"></div>
+<h3>Ajat</h3><div id="time-settings" class="setting-list"></div>
+<h3>Kosteuden laskenta</h3><div id="mode-settings" class="setting-list"></div>
+<details><summary>Anturivaroitukset ja hälytyslähtö</summary><p>Ota fyysinen hälytyslähtö käyttöön vasta sen kytkennän tarkistamisen jälkeen.</p><div id="warning-settings" class="setting-list"></div><div id="alarm-settings" class="setting-list"></div></details></section>
+<section class="setup-step" data-step="4" aria-labelledby="setup-title-4" hidden><h2 id="setup-title-4" tabindex="-1">4. Vaihda oletussalasanat</h2>
+<p>Tukiaseman salasana ja selainkirjautumisen salasana ovat erilliset. Niiden tila tarkistetaan laitteelta; salasanoja ei haeta oppaaseen.</p>
+<dl class="details"><dt>Selainkirjautuminen</dt><dd id="setup-auth-password">—</dd><dt>Tukiaseman salasana</dt><dd id="setup-ap-password">—</dd></dl>
+<p><a href="/system.html#auth-form" target="_blank" rel="noopener">Vaihda kirjautumissalasana Järjestelmä-sivulla uudessa välilehdessä</a></p>
+<p><a href="/system.html#ap-options" target="_blank" rel="noopener">Vaihda tukiaseman salasana uudessa välilehdessä</a></p>
+<p>Halutessasi valmistele samalla kotiverkkoyhteys Järjestelmä-sivulla. Tukiaseman salasanan vaihtaminen voi katkaista yhteyden. Kirjautumissalasanan vaihdon jälkeen selain voi pyytää uudet tunnukset myös tässä välilehdessä. Lataa tämä opassivu silloin uudelleen ennen seuraavaa tallennusta. Tallennetut laiteasetukset säilyvät; tallentamattomat luonnokset ja omat tarkistusmerkinnät poistuvat.</p>
+<p class="warning-note">HTTP ei salaa tunnuksia tai liikennettä. Älä avaa laitteen HTTP-porttia suoraan internetiin. Salasanan vaihtaminen ei muuta tätä.</p></section>
+<section class="setup-step" data-step="5" aria-labelledby="setup-title-5" hidden><h2 id="setup-title-5" tabindex="-1">5. Tarkista yhteenveto ja pumppujen käyttöluvat</h2>
+<p>Yhteenveto kuvaa viimeksi saatua laitetilaa. Se ei ole fyysisen toiminnan tai turvallisuuden hyväksyntä. Vaiheiden läpikäyntiä ei vaadita laitteen käyttämiseen.</p>
+<ul id="setup-summary"><li>Odotetaan laitteen asetuksia.</li></ul>
+<p class="warning-note"><strong>Pumpun käyttöluvan tallentaminen päälle sallii myös automaattisen käynnistymisen.</strong> Salli vain kytketyt ja kokeillut pumput, kun olet valmis valvomaan ensimmäistä kastelua. Seuraava-painike tai oppaasta poistuminen ei muuta käyttölupia.</p>
+<div id="pump-settings" class="setting-list"></div>
+<p>Voit siirtyä etusivulle myös ilman muutoksia. Varsinainen käsikäynnistys tehdään erikseen Pumput-sivulla vahvistuksineen.</p><p><a href="/">Palaa etusivulle</a></p></section>
+<div class="setup-actions"><button id="setup-previous" type="button" disabled>Edellinen</button><span id="setup-position" role="status">Vaihe 1 / 5</span><button id="setup-next" type="button">Seuraava</button></div>
+<p class="setup-note">Tallentamattomat lomakkeet ja omat tarkistusmerkinnät säilyvät vaiheiden välillä tämän sivun ollessa auki. Sivun lataaminen uudelleen poistaa ne. Tallenna haluamasi muutokset ennen oppaasta poistumista. Jo tallennetut laiteasetukset säilyvät.</p>
+<p class="timestamp">Tilapäivitys: <span id="updated">—</span></p></main></body></html>

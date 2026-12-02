@@ -1,0 +1,6 @@
+# Detect text files automatically and keep their line endings as LF.
+# Binary files are not converted.
+* text=auto eol=lf
+
+# PDF streams and cross-reference offsets must be stored byte for byte.
+*.pdf binary

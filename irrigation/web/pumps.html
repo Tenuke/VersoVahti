@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="fi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Versovahti · Pumput</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/zones.js" defer></script></head>
+<body data-page="pumps">
+<header><a class="brand" href="/">Versovahti</a><span id="connection" role="status">Yhdistetään…</span><button class="stop" id="stop-all" type="button">■ Pysäytä kaikki</button></header>
+<nav aria-label="Päänavigaatio"><a href="/">Tila</a><a href="/pumps.html" aria-current="page">Pumput</a><a href="/sensors.html">Anturit</a><a href="/settings.html">Asetukset</a><a href="/system.html">Järjestelmä</a><a href="/history.html">Historia</a><a href="/help.html">Käyttöohjeet</a></nav>
+<main><h1>Pumput</h1><p id="notice" role="status" hidden></p><p id="tank-status" role="status" hidden></p><div class="pump-summary"><span id="state">—</span><span id="remaining">—</span><button id="start-all" type="button" disabled>▶ Käynnistä kaikki</button></div><section id="zone-cards" class="zone-grid" aria-label="Laatikoiden tilat" hidden></section><p>Laatikon käsikäyttö toimii muiden laatikoiden rinnalla. Alla olevat vanhat pumppukomennot käyttävät yhteistä käsijaksoa.</p><section id="pumps" class="pump-list" aria-label="Pumppujen ohjaus"></section><p class="timestamp">Tilapäivitys: <span id="updated">—</span></p></main>
+<dialog id="start-dialog"><form method="dialog"><h2>Käynnistä kastelu?</h2><p id="start-target"></p><div class="dialog-actions"><button value="cancel">Peruuta</button><button value="start" class="primary">▶ Käynnistä</button></div></form></dialog>
+</body></html>

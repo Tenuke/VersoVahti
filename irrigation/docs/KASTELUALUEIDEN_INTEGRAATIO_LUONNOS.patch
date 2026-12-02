@@ -1,0 +1,252 @@
+diff --git a/zone_nvs.h b/zone_nvs.h
+index 4077185..2918fbe 100644
+--- a/zone_nvs.h
++++ b/zone_nvs.h
+@@ -6,6 +6,36 @@
+ // NVS is responsible for power-loss recovery of a blob replacement. This adapter
+ // does not promise a transaction across legacy keys plus this blob.
+ struct ZoneNvsStorage {
++  ZoneLoadResult adoption() {
++    nvs_handle_t h; esp_err_t error=nvs_open("zonecfg",NVS_READONLY,&h);
++    if(error==ESP_ERR_NVS_NOT_FOUND) return ZoneLoadResult::Missing;
++    if(error!=ESP_OK) return ZoneLoadResult::StorageError;
++    uint8_t value=0; error=nvs_get_u8(h,"adopted",&value); nvs_close(h);
++    if(error==ESP_ERR_NVS_NOT_FOUND) return ZoneLoadResult::Missing;
++    if(error!=ESP_OK) return ZoneLoadResult::StorageError;
++    return value==1 ? ZoneLoadResult::Loaded : ZoneLoadResult::Invalid;
++  }
++  bool adopt() {
++    ZoneLoadResult result=adoption();
++    if(result==ZoneLoadResult::Loaded) return true;
++    if(result!=ZoneLoadResult::Missing) return false;
++    nvs_handle_t h; if(nvs_open("zonecfg",NVS_READWRITE,&h)!=ESP_OK) return false;
++    bool ok=nvs_set_u8(h,"adopted",1)==ESP_OK && nvs_commit(h)==ESP_OK;
++    nvs_close(h); return ok && adoption()==ZoneLoadResult::Loaded;
++  }
++  // Only for the explicit factory+confirm recovery path, with pumps stopped.
++  bool reset(const ZoneSettings& defaults) {
++    uint8_t data[ZONE_RECORD_SIZE];
++    if(!encodeZoneRecord(defaults,data,sizeof(data))) return false;
++    nvs_handle_t h; if(nvs_open("zonecfg",NVS_READWRITE,&h)!=ESP_OK) return false;
++    bool ok=nvs_set_u8(h,"adopted",1)==ESP_OK && nvs_commit(h)==ESP_OK &&
++      nvs_set_blob(h,"current",data,sizeof(data))==ESP_OK && nvs_commit(h)==ESP_OK;
++    nvs_close(h);
++    ZoneSettings verify;
++    uint8_t actual[ZONE_RECORD_SIZE];
++    return ok && adoption()==ZoneLoadResult::Loaded && loadZoneSettings(*this,verify)==ZoneLoadResult::Loaded &&
++      encodeZoneRecord(verify,actual,sizeof(actual)) && !memcmp(data,actual,sizeof(data));
++  }
+   ZoneLoadResult read(uint8_t* data, size_t& size) {
+     nvs_handle_t handle;
+     esp_err_t error = nvs_open("zonecfg", NVS_READONLY, &handle);
+diff --git a/zone_runtime.h b/zone_runtime.h
+new file mode 100644
+index 0000000..2ef2270
+--- /dev/null
++++ b/zone_runtime.h
+@@ -0,0 +1,43 @@
++#pragma once
++#include "zone_bootstrap.h"
++
++// Temporary capability guard: remove only with tested per-zone pump control.
++const bool ZONE_CONTROL_IMPLEMENTED = false;
++ZoneSettings zoneSettings = {};
++bool zoneSettingsReady = false;
++bool zoneSettingsLoadFailed = false;
++
++bool loadZoneConfiguration() {
++  ZoneNvsStorage io;
++  bool ok = !configLoadFailed && loadOrInitializeZones(io,zoneSettings,
++    waterThreshold,targetMoisture,uint32_t(cooldownTime/1000));
++  zoneSettingsReady=ok;
++  zoneSettingsLoadFailed=!ok || (!ZONE_CONTROL_IMPLEMENTED && zoneSettings.mode!=IrrigationMode::Shared);
++  if(zoneSettingsLoadFailed) {
++    configLoadFailed=true;
++    Serial.println("[ZONES] Settings unavailable or mode unsupported; watering blocked.");
++  }
++  return !zoneSettingsLoadFailed;
++}
++
++// Only called as part of an already committed restore journal. Never silently
++// clears a corrupt/newer blob; a storage error leaves the journal for retry.
++bool persistRestoredZones(const ZoneSettings& candidate) {
++  if(!ZONE_CONTROL_IMPLEMENTED && candidate.mode!=IrrigationMode::Shared) return false;
++  ZoneNvsStorage io;
++  if(!io.adopt() || !saveZoneSettings(io,candidate)) return false;
++  zoneSettings=candidate;
++  zoneSettingsReady=true;
++  zoneSettingsLoadFailed=false;
++  return true;
++}
++
++// Explicitly confirmed factory recovery may replace a corrupt zone record.
++bool resetZoneConfiguration() {
++  ZoneSettings defaults; ZoneNvsStorage io;
++  bool ok=initializeZoneSettings(defaults,4,waterThreshold,targetMoisture,uint32_t(cooldownTime/1000)) && io.reset(defaults);
++  if(ok) zoneSettings=defaults;
++  zoneSettingsReady=ok; zoneSettingsLoadFailed=!ok;
++  if(!ok) configLoadFailed=true;
++  return ok;
++}
+diff --git a/irrigation.ino b/irrigation.ino
+index e108cbe..bae6320 100644
+--- a/irrigation.ino
++++ b/irrigation.ino
+@@ -75,6 +75,7 @@ funktio voi kutsua tässä alempana määriteltyä funktiota.
+ // ctype: merkkien luokittelu (isspace); Wire: I²C; ADS1X15: ADC-ajuri.
+ #include <Preferences.h>
+ #include "config_reader.h"
++#include "zone_nvs.h"
+ #include <nvs.h>  // NVS-virhekoodi erottaa puuttuvan nimiavaruuden avaamisvirheesta.
+ #include <errno.h>
+ #include <esp_timer.h>
+@@ -2020,6 +2021,8 @@ String applySetting(const String& key, long value) {
+ }
+ 
+ // ======================================================
++#include "zone_runtime.h"
++
+ // FACTORY RESET
+ // ======================================================
+ 
+@@ -2077,8 +2080,9 @@ bool factoryReset() {
+   networkConnectRequested = false;
+   if (networkSaved)
+     networkDisconnectRequested = true;
++  bool zonesSaved = resetZoneConfiguration();
+   bool irrigationSaved = saveConfig();
+-  if (!networkSaved || !irrigationSaved) {
++  if (!networkSaved || !irrigationSaved || !zonesSaved) {
+     Serial.println("Irrigation defaults applied in RAM; one or more saves failed.");
+     if (!networkSaved)
+       Serial.println("Network settings remain unchanged; retry factory + confirm.");
+@@ -2433,6 +2437,7 @@ void setup() {
+     alarmOutputEnabled = false;
+     Serial.println("[RESTORE] Incomplete restore; watering blocked. Restart to retry or upload a valid backup.");
+   }
++  loadZoneConfiguration();
+   setupAdc();
+   setupHistory();
+ 
+diff --git a/config_backup.h b/config_backup.h
+index ca8e733..7a46385 100644
+--- a/config_backup.h
++++ b/config_backup.h
+@@ -8,9 +8,11 @@ bool webConfigBackup(cJSON* result, const char* checkpointId = nullptr) {
+   cJSON* backup = cJSON_AddObjectToObject(result, checkpointId ? "checkpoint" : "backup");
+   if (!backup ||
+       !cJSON_AddStringToObject(backup, "format", checkpointId ? CHECKPOINT_FORMAT : "versovahti-config") ||
+-      !cJSON_AddNumberToObject(backup, "version", 1) ||
++      !cJSON_AddNumberToObject(backup, "version", 2) ||
+       (checkpointId && !cJSON_AddStringToObject(backup, "id", checkpointId))) return false;
+ 
++  if (!zoneSettingsReady || !writeZoneJson(cJSON_AddObjectToObject(backup,"zone_control"),zoneSettings)) return false;
++
+   cJSON* irrigation = cJSON_AddObjectToObject(backup, "irrigation");
+   if (!irrigation || !webIrrigationSettings(irrigation) ||
+       !cJSON_AddBoolToObject(irrigation, "alarm_output_enabled", alarmOutputEnabled) ||
+diff --git a/web_api.h b/web_api.h
+index 968b037..6c419ee 100644
+--- a/web_api.h
++++ b/web_api.h
+@@ -14,10 +14,10 @@
+ // osassa. loop kasittelee yhden rajatun tyopaikan. Hidas HTTP-asiakas ei siis
+ // pysayta turva-ajastinta. JSONin lukemiseen/kirjoittamiseen kaytetaan cJSONia.
+ const size_t WEB_BODY_SIZE = 768;
+-const size_t WEB_RESPONSE_SIZE = 6144;
++const size_t WEB_RESPONSE_SIZE = 12288;
+ const char WEB_BACKUP_PATH[] = "/api/config/backup";
+ const char WEB_RESTORE_PATH[] = "/api/config/restore";
+-const size_t WEB_RESTORE_SIZE = 4096;
++const size_t WEB_RESTORE_SIZE = 12288;
+ enum WebJobState { WEB_IDLE, WEB_WAITING, WEB_WORKING, WEB_DONE, WEB_CANCELLED };
+ struct WebSecuritySnapshot {
+   bool ready;
+@@ -166,7 +166,7 @@ bool webRestoreBody(const char* body) {
+       }
+     } else if (*body == '"') quoted = true;
+     else if (*body == '{' || *body == '[') {
+-      if (++depth > 3) return false;
++      if (++depth > 5) return false;
+     } else if (*body == '}' || *body == ']') {
+       if (--depth < 0) return false;
+     }
+@@ -534,6 +534,7 @@ void webUsePumpTicket(cJSON* input, cJSON* result) {
+ }
+ 
+ #include "history_web.h"
++#include "zone_json.h"
+ #include "config_backup.h"
+ #include "config_restore.h"
+ 
+diff --git a/config_restore.h b/config_restore.h
+index 55333aa..3fd69ac 100644
+--- a/config_restore.h
++++ b/config_restore.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ struct ConfigRestore {
++  ZoneSettings zones;
+   bool hasTank, tankEnabled, tankStopAuto, tankAlarm;
+   bool hasQuiet, quietEnabled;
+   long quietStart, quietEnd;
+@@ -80,9 +81,10 @@ bool readConfigRestore(cJSON* input, ConfigRestore& settings, bool checkpoint =
+   const char* id = checkpoint ? webText(input, "id") : nullptr;
+   cJSON* tank = cJSON_GetObjectItemCaseSensitive(input, "tank");
+   cJSON* quiet = cJSON_GetObjectItemCaseSensitive(input, "quiet_hours");
+-  if (!restoreObject(input, 7 + (tank != nullptr) + (quiet != nullptr)) || !format || strcmp(format, checkpoint ? CHECKPOINT_FORMAT : "versovahti-config") ||
++  if (!webInteger(input,"version",1,2,version) ||
++      !restoreObject(input, 7 + (tank != nullptr) + (quiet != nullptr) + (version == 2)) || !format || strcmp(format, checkpoint ? CHECKPOINT_FORMAT : "versovahti-config") ||
+       (checkpoint && (!id || strlen(id) != 32)) ||
+-      !webInteger(input, "version", 1, 1, version)) return false;
++      (version != 1 && version != 2)) return false;
+   settings.hasTank = tank != nullptr;
+   settings.hasQuiet = quiet != nullptr;
+   if (quiet && (!restoreObject(quiet, 3) ||
+@@ -129,6 +131,10 @@ bool readConfigRestore(cJSON* input, ConfigRestore& settings, bool checkpoint =
+         (settings.dry[i] != DEFAULT_DRY_VALUE || settings.wet[i] != DEFAULT_WET_VALUE)) return false;
+     enabled += settings.sensors[i];
+   }
++  if (version==1) {
++    if(!initializeZoneSettings(settings.zones,4,settings.threshold,settings.target,uint32_t(settings.cooldown))) return false;
++  } else if(!readZoneJson(cJSON_GetObjectItemCaseSensitive(input,"zone_control"),settings.zones)) return false;
++  if(!ZONE_CONTROL_IMPLEMENTED && settings.zones.mode!=IrrigationMode::Shared) return false;
+   return (settings.mode != MOISTURE_TRIMMED_AVERAGE || enabled >= 3) &&
+     (checkpoint || readRestoreNetwork(cJSON_GetObjectItemCaseSensitive(input, "network"), settings.network)) &&
+     readRestoreHistory(cJSON_GetObjectItemCaseSensitive(input, "history"), settings.history);
+@@ -271,7 +277,7 @@ bool replayConfigRestore() {
+     sensorCalibration[i].wet = settings.wet[i];
+   }
+   bool saved = saveConfig() && saveRestoredHistory(settings.history) &&
+-    (checkpoint || storeNetworkSettings(settings.network));
++    (checkpoint || storeNetworkSettings(settings.network)) && persistRestoredZones(settings.zones);
+   if (!saved || nvs_open("restore", NVS_READWRITE, &journal) != ESP_OK) return false;
+   bool finished = nvs_erase_key(journal, "pending") == ESP_OK &&
+     nvs_commit(journal) == ESP_OK;
+diff --git a/web/app.js b/web/app.js
+index 1bce88a..feb88d9 100644
+--- a/web/app.js
++++ b/web/app.js
+@@ -387,7 +387,7 @@ if (backupButton) backupButton.addEventListener('click', async () => {
+       await ensureSession();
+       return request('/api/config/backup', {});
+     });
+-    if (backup?.format !== 'versovahti-config' || backup.version !== 1) throw new Error();
++    if (backup?.format !== 'versovahti-config' || ![1, 2].includes(backup.version)) throw new Error();
+     const file = new Blob([JSON.stringify(backup, null, 2) + '\n'], { type: 'application/json' });
+     const url = URL.createObjectURL(file);
+     const link = document.createElement('a');
+@@ -427,10 +427,10 @@ if (restoreFile) restoreFile.addEventListener('change', async () => {
+   try {
+     let source, backup;
+     try {
+-      if (file.size > 4096) throw new Error();
++      if (file.size > 12288) throw new Error();
+       source = await file.text();
+       backup = JSON.parse(source);
+-      if (backup?.format !== 'versovahti-config' || backup.version !== 1) throw new Error();
++      if (backup?.format !== 'versovahti-config' || ![1, 2].includes(backup.version)) throw new Error();
+     } catch {
+       throw new Error(errors.invalid_backup);
+     }

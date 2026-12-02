@@ -1,0 +1,21 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const zlib = require('node:zlib');
+const assert = require('node:assert/strict');
+const root = path.join(__dirname, '..');
+const generated = fs.readFileSync(path.join(root, 'web_assets.h'), 'utf8');
+const files = ['index.html', 'pumps.html', 'style.css', 'app.js', 'sensors.html', 'settings.html', 'system.html', 'help.html', 'system.js', 'history.html', 'history.js', 'setup.html', 'setup.js', 'zones.js'];
+files.forEach((file, i) => {
+  const match = generated.match(new RegExp(`webAsset${i}\\[\\] = \\{([\\s\\S]*?)\\};`));
+  assert.ok(match, file);
+  const bytes = Buffer.from(match[1].split(',').map(x => x.trim()).filter(Boolean).map(Number));
+  assert.deepEqual(zlib.gunzipSync(bytes), fs.readFileSync(path.join(root, 'web', file)));
+  assert.ok(generated.includes(`"/${file}"`));
+});
+const api = fs.readFileSync(path.join(root, 'web_api.h'), 'utf8');
+const entry = api.slice(api.indexOf('esp_err_t handleWebRequest'));
+assert.ok(entry.indexOf('webHostAllowed') < entry.indexOf('serveWebAsset'));
+assert.ok(entry.indexOf('webBasicAuth') < entry.indexOf('serveWebAsset'));
+assert.ok(entry.includes('if (!post && req->content_len == 0)'));
+assert.ok(api.includes("frame-ancestors 'none'"));
+console.log(`PASS: embedded assets match all ${files.length} sources; authenticated GET-only serving guards.`);

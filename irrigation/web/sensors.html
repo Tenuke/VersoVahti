@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="fi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Versovahti · Anturit</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/zones.js" defer></script></head>
+<body data-page="sensors">
+<header><a class="brand" href="/">Versovahti</a><span id="connection" role="status">Yhdistetään…</span><button class="stop" id="stop-all" type="button">■ Pysäytä kaikki</button></header>
+<nav aria-label="Päänavigaatio"><a href="/">Tila</a><a href="/pumps.html">Pumput</a><a href="/sensors.html" aria-current="page">Anturit</a><a href="/settings.html">Asetukset</a><a href="/system.html">Järjestelmä</a><a href="/history.html">Historia</a><a href="/help.html">Käyttöohjeet</a></nav>
+<main><h1>Anturit</h1><p id="notice" role="status" hidden></p>
+<div class="sensor-toolbar"><div><strong id="sensor-global">—</strong><span id="sensor-mode">—</span></div><button id="refresh-sensors" type="button" disabled>↻ Mittaa nyt</button></div>
+<div class="live-strip"><span id="state">—</span><span id="remaining">—</span><span id="calibration-status" role="status"></span></div>
+<section id="sensor-list" class="sensor-list" aria-label="Anturit ja kalibrointi"></section>
+<section id="zone-cards" class="zone-grid" aria-label="Laatikoiden tilat" hidden></section><p class="timestamp">Tilapäivitys: <span id="updated">—</span></p>
+</main></body></html>

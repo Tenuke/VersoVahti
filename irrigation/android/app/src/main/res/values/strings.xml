@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_connecting">Yhdistetään osoitteeseen %1$s</string>
+    <string name="status_browser_missing">Selainta ei löytynyt.</string>
+    <string name="status_connection_failed">Yhteys ei onnistunut. Tarkista Wi-Fi ja laitteen osoite.</string>
+    <string name="status_local_network_permission">Salli lähiverkon käyttö, jotta Versovahtiin voidaan yhdistää.</string>
+    <string name="status_local_network_denied">Lähiverkkolupa puuttuu. Salli lupa puhelimen sovellusasetuksissa ja valitse Päivitä.</string>
+</resources>
